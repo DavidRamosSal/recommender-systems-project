@@ -1,5 +1,7 @@
 # Recommender systems project
 
+See the [presentation slides (PDF)](presentation/recommender-systems.pdf) for a project overview.
+
 Requires uv and Python 3.12. If uv is not installed, follow the
 [uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/).
 Run commands from the repository root.
