@@ -8,6 +8,7 @@
 4. Re-ranked lists never repeat an item, never contain a seen item, and only
    contain candidates.
 5. Genre vectors are parsed correctly from movies.dat-style strings.
+6. Gini and calibration error give known values on hand-made examples.
 """
 
 import sys
@@ -18,7 +19,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from recsys.diversity import ListContext, intra_list_diversity            # noqa: E402
+from recsys.diversity import (ListContext, calibration_error,             # noqa: E402
+                              exposure_gini, intra_list_diversity)
 from recsys.ranking import top_k_items                                    # noqa: E402
 from recsys.rerank import (GENRES, candidate_lists, genre_matrix, minmax,  # noqa: E402
                            mmr, rerank)
@@ -87,6 +89,25 @@ def test_genre_matrix():
     assert m.shape == (2, len(GENRES))
     assert [GENRES[j] for j in np.flatnonzero(m[0])] == ["Film-Noir", "Sci-Fi"]
     assert [GENRES[j] for j in np.flatnonzero(m[1])] == ["Animation", "Children's", "Comedy"]
+
+
+def test_gini():
+    ctx = context(np.eye(4))
+    assert np.isclose(exposure_gini(np.array([[0, 1], [2, 3]]), ctx), 0.0)      # all equal
+    assert np.isclose(exposure_gini(np.array([[0], [0]]), ctx), 0.75)           # (n - 1) / n
+
+
+def test_calibration():
+    features = np.array([[1, 0], [0, 1], [1, 1]], float)
+    users = np.array([10, 20, 30])
+    history = pd.DataFrame({"user_id": [10, 10, 20, 30], "item_id": [0, 1, 0, 1],
+                            "rating": [5, 4, 5, 2]})              # user 30 has no like
+    ctx = ListContext(features=features, catalogue=np.arange(3), users=users,
+                      history=history, seen=np.zeros((3, 3)))
+    error = calibration_error(np.array([[2, 2], [1, 1], [0, 1]]), ctx)
+    assert np.isclose(error[0], 0.0)        # 50/50 history, 50/50 list
+    assert np.isclose(error[1], 1.0)        # only genre 0 liked, only genre 1 recommended
+    assert np.isnan(error[2])
 
 
 if __name__ == "__main__":
