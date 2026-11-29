@@ -38,7 +38,9 @@ from 1.0 (= unmodified BPR) to 0.0 in steps of 0.05. λ is chosen on validation
 (BPR fitted on the training period, seed 0): the smallest λ whose NDCG@10 is at
 most 5 % below λ = 1. Test results use the five Part 2 BPR fits (seeds 0–4), 95 %
 user-bootstrap intervals (seed 42) and paired Wilcoxon tests against λ = 1 (Holm).
-Beyond-accuracy metrics live in `recsys/diversity.py`. Results go to `results/part3/`
+Beyond-accuracy metrics live in `recsys/diversity.py`: intra-list diversity, catalogue
+coverage, exposure Gini over all 3,706 movies, and calibration error (base-2
+Jensen–Shannon divergence between each list's genre mix and the user's liked genres). Results go to `results/part3/`
 (`results-part3.csv` uses the Part 3A workbook columns). Takes about 2 minutes.
 
 Correctness checks, including the worked MMR example of Lecture 5.1 (slides 8–9):

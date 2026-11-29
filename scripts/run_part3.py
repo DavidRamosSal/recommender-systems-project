@@ -181,7 +181,8 @@ def sweep(models, window, features, catalogue, lambdas, n_candidates):
 
 
 def seed_mean(runs, metric):
-    return pd.concat([r["per_user"][metric] for r in runs], axis=1).mean(axis=1)
+    """Per-user value averaged over seeds; users where the metric is undefined drop out."""
+    return pd.concat([r["per_user"][metric] for r in runs], axis=1).mean(axis=1).dropna()
 
 
 def summarise(runs, setup):
@@ -190,11 +191,13 @@ def summarise(runs, setup):
         row = {"lambda": lam, "seeds": " ".join(str(r["seed"]) for r in rs),
                "users": len(rs[0]["per_user"])}
         for metric in rs[0]["per_user"].columns:
-            mean, low, high = bootstrap_interval(seed_mean(rs, metric),
-                                                 samples=setup.bootstrap_samples,
+            values = seed_mean(rs, metric)
+            mean, low, high = bootstrap_interval(values, samples=setup.bootstrap_samples,
                                                  seed=setup.bootstrap_seed)
             row.update({f"{metric}@10": mean, f"{metric}@10_user_ci_low": low,
                         f"{metric}@10_user_ci_high": high})
+            if len(values) != row["users"]:
+                row[f"{metric}@10_users"] = len(values)
         for metric in rs[0]["system"]:
             mean, low, high = seed_interval([r["system"][metric] for r in rs])
             row.update({metric: mean, f"{metric}_seed_ci_low": low,
@@ -224,7 +227,7 @@ def per_user_frame(runs):
     frames = []
     for lam, rs in runs.items():
         metrics = rs[0]["per_user"].columns
-        frame = pd.DataFrame({m: seed_mean(rs, m) for m in metrics})
+        frame = pd.DataFrame({m: seed_mean(rs, m) for m in metrics}).reindex(rs[0]["per_user"].index)
         frames.append(frame.reset_index().assign(**{"lambda": lam}))
     return pd.concat(frames, ignore_index=True)[["lambda", "user_id", *metrics]]
 
@@ -251,6 +254,12 @@ def export_results(table, paired, destination, selection, setup, seeds):
                          f"p = {tests.loc['ild@10', 'p_wilcoxon_holm']:.2g}")
         if r["selected"]:
             notes.insert(0, f"Selected operating point ({selection['rule']}, on validation)")
+        if "calibration@10" in r:
+            users = r.get("calibration@10_users", r["users"])
+            notes.append(f"Calibration error = base-2 Jensen-Shannon divergence between the list's "
+                         f"and the user's liked (>= 4 stars) genre mix, {users:.0f} users with likes")
+        if "gini" in r:
+            notes.append("Gini over appearances of all catalogue items in the top 10s")
         notes.append(f"Candidate-pool coverage {r['candidate_coverage']:.4f}")
         row = {
             "Base model": "BPR-MF (own implementation)",
