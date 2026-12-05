@@ -42,6 +42,9 @@ Beyond-accuracy metrics live in `recsys/diversity.py`: intra-list diversity, cat
 coverage, exposure Gini over all 3,706 movies, and calibration error (base-2
 Jensen–Shannon divergence between each list's genre mix and the user's liked genres). Results go to `results/part3/`
 (`results-part3.csv` uses the Part 3A workbook columns). Takes about 2 minutes.
+The cost breakdown in report Section 3.4 (users with/without a BPR hit, quartiles of BPR list
+diversity) is written to `results/part3/intermediate/cost-by-user-group.csv` by the same run
+(`recsys/cost.py`; on saved results also `uv run --locked python -m recsys.cost`).
 
 Correctness checks, including the worked MMR example of Lecture 5.1 (slides 8–9):
 `uv run --locked python tests/test_part3.py`.

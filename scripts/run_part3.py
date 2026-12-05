@@ -19,7 +19,7 @@ diversification) whose validation NDCG@10 is at most MAX_NDCG_LOSS below the
 base ranking. The test set is never used to choose lambda.
 
 Outputs under results/part3/: results-part3.csv (Part 3A template columns),
-selected.json, intermediate/*.csv, images/frontier.* and images/lambda-sweep.*.
+selected.json, intermediate/*.csv (incl. cost-by-user-group.csv), images/frontier.* and images/lambda-sweep.*.
 Seeds: BPR fits 0-4 (test) and 0 (validation), bootstrap 42.
 """
 
@@ -36,6 +36,7 @@ import numpy as np
 import pandas as pd
 
 from recsys.checkpoints import load_weights, prepare_model
+from recsys.cost import cost_by_user_group
 from recsys.data import load_movielens
 from recsys.diversity import PER_USER, SYSTEM, ListContext
 from recsys.evaluation import ranking_metrics
@@ -144,7 +145,11 @@ def run_part3(data_dir, out_dir, *, dataset=None, retrain=False, lambdas=LAMBDAS
     val_table.to_csv(paths.intermediate / "frontier-validation.csv", index=False)
     test_table.to_csv(paths.intermediate / "frontier-test.csv", index=False)
     paired.to_csv(paths.intermediate / "paired-test.csv", index=False)
-    per_user_frame(test_runs).to_csv(paths.intermediate / "per-user-test.csv", index=False)
+    per_user = per_user_frame(test_runs)
+    per_user.to_csv(paths.intermediate / "per-user-test.csv", index=False)
+    cost_by_user_group(per_user, chosen, samples=setup.bootstrap_samples,
+                       seed=setup.bootstrap_seed).to_csv(
+        paths.intermediate / "cost-by-user-group.csv", index=False)
     export_results(test_table, paired, paths.root / "results-part3.csv", selection, setup, seeds)
     plot_all(val_table, test_table, chosen, paths.images)
 
