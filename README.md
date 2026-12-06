@@ -53,5 +53,6 @@ Overall results are in [results.csv](results/results.csv) and
 [results-part3.csv](results/part3/results-part3.csv). Figures are saved to
 `results/images/`, `results/part2/images/` and `results/part3/images/`, with detailed tables under `results/`.
 
-The [project report](report/Recommender_Systems_Report.pdf) ([Word version](report/Recommender_Systems_Report.docx))
-and [results spreadsheet](results/Recommender_Systems_Results.xlsm) are included in this repository.
+The [project report](report/Recommender_Systems_Report.pdf) ([Word version](report/Recommender_Systems_Report.docx)),
+[results spreadsheet](results/Recommender_Systems_Results.xlsm), and
+[peer evaluations](report/Peer_Evaluation.pdf) are included in this repository.
