@@ -1,6 +1,6 @@
 # Recommender systems project
 
-See the [presentation slides (PDF)](presentation/recommender-systems.pdf) for a project overview.
+The [project report](report/Recommender_Systems_Report.pdf) ([Word version](report/Recommender_Systems_Report.docx)), [presentation slides (PDF)](presentation/recommender-systems.pdf), [results spreadsheet](results/Recommender_Systems_Results.xlsm), and [peer evaluations](report/Peer_Evaluation.pdf) are included in this repository.
 
 Requires uv and Python 3.12. If uv is not installed, follow the
 [uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/).
@@ -52,7 +52,3 @@ Overall results are in [results.csv](results/results.csv) and
 [results-part2.csv](results/part2/results-part2.csv) and
 [results-part3.csv](results/part3/results-part3.csv). Figures are saved to
 `results/images/`, `results/part2/images/` and `results/part3/images/`, with detailed tables under `results/`.
-
-The [project report](report/Recommender_Systems_Report.pdf) ([Word version](report/Recommender_Systems_Report.docx)),
-[results spreadsheet](results/Recommender_Systems_Results.xlsm), and
-[peer evaluations](report/Peer_Evaluation.pdf) are included in this repository.
